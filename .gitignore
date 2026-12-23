@@ -1,0 +1,9 @@
+﻿
+assets/videos/
+*.docx
+*.ps1
+*.cjs
+*.bak
+node_modules/
+photo-pack.json
+
