@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
 "use strict";
 
 const $ = s => document.querySelector(s);
@@ -77,10 +77,10 @@ const media = {
 
 let lesson = 0;
 let step = 0;
-let seconds = 2400;
+let seconds = 2700;
 let running = false;
 let anchor = 0;
-let base = 2400;
+let base = 2700;
 let team = 0;
 let points = [0,0,0];
 let filter = "all";
@@ -88,8 +88,8 @@ let blitzEnd = 0;
 
 const teams = ["синие","пурпурные","зелёные"].map(T);
 const states = {};
-const names = ["разминка","теория","видеоурок","практика","командная игра","тест","итоги"].map(T);
-const times = [3,12,5,8,5,5,2];
+const names = ["разминка","теория","видеоурок","практика","профессиональный мини-кейс","командная игра","тест","итоги"].map(T);
+const times = [3,12,5,8,5,5,5,2];
 const colors = ["#2563eb","#9333ea","#059669"];
 
 let completed = [];
@@ -194,7 +194,7 @@ function home() {
                     </p>
                     <div class="stats">
                         <div><b>24</b>${T("темы")}</div>
-                        <div><b>40</b>${T("минут")}</div>
+                        <div><b>45</b>${T("минут")}</div>
                         <div><b>24</b>${T("видео")}</div>
                         <div><b>2–3</b>${T("курс")}</div>
                     </div>
@@ -245,7 +245,7 @@ function drawTopics(search) {
             <a class="topic" href="#lesson-${l.n}" style="--topic:${c}">
                 <div class="topic-top">
                     <b>${String(l.n).padStart(2,"0")}</b>
-                    <span>40 ${T("мин")}</span>
+                    <span>45 ${T("мин")}</span>
                 </div>
                 <h3>${E(l.title)}</h3>
                 <div class="small">
@@ -260,7 +260,7 @@ function drawTopics(search) {
 function openLesson(n) {
     lesson = n;
     step = 0;
-    seconds = 2400;
+    seconds = 2700;
     running = false;
 
     $("#app").innerHTML = `
@@ -270,7 +270,7 @@ function openLesson(n) {
 
                 <div class="timer">
                     <span>${T("время занятия")}</span>
-                    <div id="clock">40:00</div>
+                    <div id="clock">45:00</div>
                     <div class="timer-actions">
                         <button id="startTimer" data-act="timer">${T("старт")}</button>
                         <button data-act="reset-timer">${T("сброс")}</button>
@@ -321,7 +321,7 @@ function renderStage() {
 
     let html = `
         <div class="stage-label">
-            ${T("этап")} ${step+1} / 7 · ${names[step]} · ${times[step]} ${T("мин")}
+            ${T("этап")} ${step+1} / 8 · ${names[step]} · ${times[step]} ${T("мин")}
         </div>
     `;
 
@@ -404,6 +404,10 @@ function renderStage() {
     }
 
     if (step === 4) {
+        html += `<div id="pm-case-mount"></div>`;
+    }
+
+    if (step === 5) {
         html += `
             <h2>🏆 ${T("командная битва")}</h2>
             <div class="callout">
@@ -419,14 +423,14 @@ function renderStage() {
         `;
     }
 
-    if (step === 5) {
+    if (step === 6) {
         html += `
             <h2>✅ ${T("проверка знаний")}</h2>
             <div id="quiz"></div>
         `;
     }
 
-    if (step === 6) {
+    if (step === 7) {
         html += `
             <h2>🎉 ${T("итоги занятия")}</h2>
             <div class="panel">
@@ -445,6 +449,11 @@ function renderStage() {
     }
 
     $("#stage").innerHTML = html;
+    if (step === 4) {
+        $("#pm-case-mount").appendChild(
+            window.PM_RENDER_CASE(lesson)
+        );
+    }
 
     if (step===3) {
         simulation();
@@ -452,14 +461,14 @@ function renderStage() {
         $("#notes").oninput = e => st.notes=e.target.value;
     }
 
-    if (step===4) renderMatch();
-    if (step===5) renderQuiz();
+    if (step === 5) renderMatch();
+    if (step === 6) renderQuiz();
 
     $("#navigation").innerHTML = `
         <button data-act="prev" ${step===0?"disabled":""}>← ${T("назад")}</button>
         <button data-act="board">✎ ${T("доска")}</button>
-        <button class="primary" data-act="${step===6?"finish":"next"}">
-            ${step===6?T("завершить занятие")+" ✓":T("далее")+" →"}
+        <button class="primary" data-act="${step === 7?"finish":"next"}">
+            ${step === 7?T("завершить занятие")+" ✓":T("далее")+" →"}
         </button>
     `;
 }
@@ -1037,9 +1046,9 @@ document.addEventListener("click",e=>{
             break;
 
         case "reset-timer":
-            seconds=2400;
+            seconds=2700;
             running=false;
-            $("#clock").textContent="40:00";
+            $("#clock").textContent="45:00";
             $("#startTimer").textContent=T("старт");
             break;
 
@@ -1048,7 +1057,7 @@ document.addEventListener("click",e=>{
             break;
 
         case "next":
-            if (step<6) {step++;renderStage()}
+            if (step<7) {step++;renderStage()}
             break;
 
         case "reveal":

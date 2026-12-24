@@ -1,4 +1,4 @@
-﻿
+
 (() => {
 
 const raw = `
@@ -703,9 +703,9 @@ function findStage() {
 
         if(text.length>100) continue;
 
-        const m=text.match(/^этап\s+([1-7])\s*\/\s*7/i);
+        const m=text.match(/^этап\s+([1-8])\s*\/\s*8/i);
 
-        if(m) return {number:Number(m[1]),badge:el};
+        if(m) { const n=Number(m[1]); if(n===5) return null; return {number:n>5?n-1:n,badge:el}; }
     }
 
     return null;
