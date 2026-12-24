@@ -278,44 +278,155 @@ function findNav() {
     return null;
 }
 
-function update() {
 
-    updateLabels();
+
+function openCasePage(n) {
+
+    let dialog=document.getElementById('pm-case-dialog');
+
+    if(dialog && Number(dialog.dataset.lesson)!==n) {
+        if(dialog.open)dialog.close();
+        dialog.remove();
+        dialog=null;
+    }
+
+    if(!dialog) {
+
+        dialog=document.createElement('dialog');
+
+        dialog.id='pm-case-dialog';
+        dialog.className='pm-case-dialog';
+        dialog.dataset.lesson=n;
+
+        const task=render(n);
+
+        const close=document.createElement('button');
+
+        close.className='pm-case-close';
+        close.textContent=cap('??????? ???????');
+
+        close.onclick=()=>dialog.close();
+
+        dialog.append(task,close);
+
+        document.body.appendChild(dialog);
+
+        dialog.addEventListener('close',()=>{
+
+            const c=clock(n);
+
+            if(c.deadline) {
+                c.seconds=secondsLeft(c);
+                c.deadline=0;
+            }
+
+            updateClock();
+        });
+    }
+
+    if(!dialog.open)dialog.showModal();
+
+    updateClock();
+}
+
+function update() {
 
     const match=location.hash.match(/lesson-(\d+)/i);
 
-    const old=document.getElementById('pm-extra-case');
+    const n=match?Number(match[1]):0;
 
-    if(!match) {
-        old?.remove();
+    if(!n || !cases[n-1]) {
+
+        document.querySelector('.pm-case-nav')?.remove();
+        document.querySelector('.pm-case-callout')?.remove();
+
+        const dialog=document.getElementById('pm-case-dialog');
+
+        if(dialog?.open)dialog.close();
+
         return;
     }
 
-    const n=Number(match[1]);
+    const practice=[...document.querySelectorAll('button,a')].find(b=>
+        !b.closest('dialog') &&
+        /^4\.\s*????????/i.test(b.textContent.trim())
+    );
 
-    if(!cases[n-1])return;
+    if(practice) {
+
+        replaceText(practice,/\b13(?=\s*???)/giu,'8');
+
+        let btn=document.querySelector('.pm-case-nav');
+
+        if(!btn || btn.parentElement!==practice.parentElement) {
+
+            btn?.remove();
+
+            btn=document.createElement('button');
+
+            btn.className='pm-case-nav';
+
+            btn.innerHTML=
+                '4.1. '+cap('????-????')+
+                '<small>5 '+cap('???')+'</small>';
+
+            practice.after(btn);
+        }
+
+        btn.onclick=e=>{
+
+            e.stopPropagation();
+
+            openCasePage(n);
+        };
+    }
+
+    const badge=[...document.querySelectorAll('div,span,p,strong,small')].find(el=>
+
+        !el.closest('dialog') &&
+        el.textContent.trim().length<100 &&
+        /^????\s+4\s*\/\s*7/i.test(el.textContent.trim())
+
+    );
+
+    let callout=document.querySelector('.pm-case-callout');
+
+    if(!badge) {
+        callout?.remove();
+        return;
+    }
+
+    replaceText(badge,/\b13(?=\s*???)/giu,'8');
+
+    if(callout && Number(callout.dataset.lesson)===n)return;
+
+    callout?.remove();
+
+    callout=document.createElement('section');
+
+    callout.className='pm-case-callout';
+    callout.dataset.lesson=n;
+
+    const heading=document.createElement('h2');
+
+    heading.textContent=cap('?????????????? ??????? ? 5 ?????');
+
+    const question=document.createElement('p');
+
+    question.textContent=cap(cases[n-1][0]);
+
+    const button=document.createElement('button');
+
+    button.textContent=cap('??????? ? ????????? ???????');
+
+    button.onclick=()=>openCasePage(n);
+
+    callout.append(heading,question,button);
 
     const guide=document.getElementById('pg-main-guide');
 
-    const active=guide?.dataset.key===`${n}:4`;
-
-    if(!active) {
-        old?.remove();
-        return;
-    }
-
-    if(old&&Number(old.dataset.lesson)===n)return;
-
-    old?.remove();
-
-    const section=render(n);
-
-    const nav=findNav();
-
-    if(nav)nav.before(section);
-    else guide.after(section);
-
-    updateClock();
+    if(guide)guide.before(callout);
+    else badge.after(callout);
 }
 
 let pending=false;
