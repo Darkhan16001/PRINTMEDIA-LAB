@@ -205,88 +205,18 @@ function render(n) {
     return section;
 }
 
-function replaceText(el,re,value) {
-
-    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-
-    let node;
-
-    while(node=walker.nextNode()) {
-
-        const next=node.nodeValue.replace(re,value);
-
-        if(next!==node.nodeValue)node.nodeValue=next;
-    }
-}
-
-function updateLabels() {
-
-    document.querySelectorAll('button,a').forEach(el=>{
-
-        if(/^4\.\s*практика/i.test(el.textContent.trim())) {
-
-            replaceText(el,/\b8(?=\s*мин)/giu,'13');
-        }
-    });
-
-    document.querySelectorAll('div,span,p,small,strong').forEach(el=>{
-
-        const text=el.textContent.trim();
-
-        if(text.length<100 && /^этап\s+4\s*\/\s*7/i.test(text)) {
-
-            replaceText(el,/\b8(?=\s*мин)/giu,'13');
-        }
-    });
-
-    document.querySelectorAll('b,strong,span,div').forEach(el=>{
-
-        if(
-            el.textContent.trim()==='40' &&
-            el.parentElement &&
-            el.parentElement.textContent.length<65 &&
-            /минут/i.test(el.parentElement.textContent)
-        ) {
-
-            replaceText(el,/^40$/,'45');
-        }
-    });
-}
-
-function findNav() {
-
-    const back=[...document.querySelectorAll('button,a')].find(b=>
-        !b.closest('dialog') &&
-        /^[^\p{L}]*назад\s*$/iu.test(b.textContent.trim())
-    );
-
-    if(!back) return null;
-
-    let p=back.parentElement;
-
-    while(p&&p!==document.body) {
-
-        const buttons=[...p.querySelectorAll('button,a')];
-
-        if(buttons.length<=12&&buttons.some(b=>/далее/i.test(b.textContent))) {
-            return p;
-        }
-
-        p=p.parentElement;
-    }
-
-    return null;
-}
-
 
 
 function openCasePage(n) {
 
     let dialog=document.getElementById('pm-case-dialog');
 
-    if(dialog && Number(dialog.dataset.lesson)!==n) {
+    if(dialog&&Number(dialog.dataset.lesson)!==n) {
+
         if(dialog.open)dialog.close();
+
         dialog.remove();
+
         dialog=null;
     }
 
@@ -304,7 +234,6 @@ function openCasePage(n) {
 
         close.className='pm-case-close';
         close.textContent=cap('??????? ???????');
-
         close.onclick=()=>dialog.close();
 
         dialog.append(task,close);
@@ -329,57 +258,131 @@ function openCasePage(n) {
     updateClock();
 }
 
+function findPractice() {
+
+    const selectors=[
+        'button,a,[role="button"],li',
+        'div,section'
+    ];
+
+    for(const selector of selectors) {
+
+        const found=[...document.querySelectorAll(selector)].find(el=>{
+
+            if(el.closest('dialog,.pm-case-nav,.pm-case-callout')) {
+                return false;
+            }
+
+            const text=el.textContent.trim().replace(/\s+/g,' ');
+
+            return text.length<90 &&
+                /^4\.\s*????????/i.test(text);
+
+        });
+
+        if(found) {
+            return found.closest('button,a,[role="button"],li')||found;
+        }
+    }
+
+    return null;
+}
+
+function createButton(id,n) {
+
+    const button=document.createElement('button');
+
+    button.id=id;
+    button.type='button';
+    button.className='pm-case-nav';
+
+    button.innerHTML=
+        '4.1. '+cap('????-????')+
+        '<small>5 '+cap('???')+'</small>';
+
+    button.onclick=e=>{
+        e.stopPropagation();
+        openCasePage(n);
+    };
+
+    return button;
+}
+
 function update() {
 
-    const match=location.hash.match(/lesson-(\d+)/i);
+    const m=location.hash.match(/lesson-(\d+)/i);
 
-    const n=match?Number(match[1]):0;
+    const n=m?Number(m[1]):0;
 
-    if(!n || !cases[n-1]) {
+    let side=document.getElementById('pm-case-sidebar');
+    let fixed=document.getElementById('pm-case-fallback');
 
-        document.querySelector('.pm-case-nav')?.remove();
-        document.querySelector('.pm-case-callout')?.remove();
+    if(!n||!cases[n-1]) {
 
-        const dialog=document.getElementById('pm-case-dialog');
-
-        if(dialog?.open)dialog.close();
+        side?.remove();
+        fixed?.remove();
 
         return;
     }
 
-    const practice=[...document.querySelectorAll('button,a')].find(b=>
-        !b.closest('dialog') &&
-        /^4\.\s*????????/i.test(b.textContent.trim())
-    );
+    const practice=findPractice();
 
     if(practice) {
 
-        replaceText(practice,/\b13(?=\s*???)/giu,'8');
+        if(!side) {
 
-        let btn=document.querySelector('.pm-case-nav');
+            side=createButton('pm-case-sidebar',n);
 
-        if(!btn || btn.parentElement!==practice.parentElement) {
-
-            btn?.remove();
-
-            btn=document.createElement('button');
-
-            btn.className='pm-case-nav';
-
-            btn.innerHTML=
-                '4.1. '+cap('????-????')+
-                '<small>5 '+cap('???')+'</small>';
-
-            practice.after(btn);
+            practice.after(side);
         }
 
-        btn.onclick=e=>{
+        if(side.parentElement!==practice.parentElement) {
+
+            practice.after(side);
+        }
+
+        side.onclick=e=>{
 
             e.stopPropagation();
 
             openCasePage(n);
         };
+
+    }else{
+
+        side?.remove();
+
+        side=null;
     }
+
+    if(!fixed) {
+
+        fixed=createButton('pm-case-fallback',n);
+
+        document.body.appendChild(fixed);
+    }
+
+    fixed.onclick=e=>{
+
+        e.stopPropagation();
+
+        openCasePage(n);
+    };
+
+    let visible=false;
+
+    if(side&&side.isConnected) {
+
+        const rect=side.getBoundingClientRect();
+
+        visible=
+            rect.width>0 &&
+            rect.height>0 &&
+            rect.top>=0 &&
+            rect.bottom<=window.innerHeight;
+    }
+
+    fixed.hidden=visible;
 
     const badge=[...document.querySelectorAll('div,span,p,strong,small')].find(el=>
 
@@ -389,27 +392,28 @@ function update() {
 
     );
 
-    let callout=document.querySelector('.pm-case-callout');
+    let callout=document.getElementById('pm-visible-case');
 
     if(!badge) {
+
         callout?.remove();
+
         return;
     }
 
-    replaceText(badge,/\b13(?=\s*???)/giu,'8');
-
-    if(callout && Number(callout.dataset.lesson)===n)return;
+    if(callout&&Number(callout.dataset.lesson)===n)return;
 
     callout?.remove();
 
     callout=document.createElement('section');
 
+    callout.id='pm-visible-case';
     callout.className='pm-case-callout';
     callout.dataset.lesson=n;
 
-    const heading=document.createElement('h2');
+    const title=document.createElement('h2');
 
-    heading.textContent=cap('?????????????? ??????? ? 5 ?????');
+    title.textContent=cap('?????????????? ??????? ? 5 ?????');
 
     const question=document.createElement('p');
 
@@ -417,11 +421,11 @@ function update() {
 
     const button=document.createElement('button');
 
-    button.textContent=cap('??????? ? ????????? ???????');
+    button.textContent=cap('????????? ???????');
 
     button.onclick=()=>openCasePage(n);
 
-    callout.append(heading,question,button);
+    callout.append(title,question,button);
 
     const guide=document.getElementById('pg-main-guide');
 
@@ -431,25 +435,30 @@ function update() {
 
 let pending=false;
 
-new MutationObserver(()=>{
+function schedule() {
 
     if(pending)return;
 
     pending=true;
 
     requestAnimationFrame(()=>{
+
         pending=false;
+
         update();
     });
+}
 
-}).observe(document.body,{
+new MutationObserver(schedule).observe(document.body,{
     childList:true,
     subtree:true
 });
 
-setInterval(updateClock,250);
+window.addEventListener('hashchange',schedule);
 
-window.addEventListener('hashchange',update);
+window.addEventListener('scroll',schedule,true);
+
+setInterval(updateClock,250);
 
 update();
 

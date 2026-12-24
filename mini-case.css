@@ -255,3 +255,77 @@
     background:#dc2626;
 }
 
+
+.pm-case-nav {
+    display:block !important;
+    width:100%;
+    padding:17px;
+    background:linear-gradient(120deg,#059669,#0d9488) !important;
+    color:white !important;
+    border:0;
+    border-radius:12px;
+    font-weight:900;
+    text-align:left;
+    cursor:pointer;
+    font-size:17px;
+    margin:6px 0;
+}
+
+.pm-case-nav small {
+    display:block;
+    margin-top:6px;
+    color:#dcfce7;
+}
+
+#pm-case-fallback {
+    position:fixed !important;
+    bottom:18px !important;
+    left:15px !important;
+    width:230px !important;
+    z-index:99999 !important;
+    box-shadow:0 8px 30px #04785766;
+}
+
+#pm-case-fallback[hidden] {
+    display:none !important;
+}
+
+.pm-case-callout {
+    background:#dcfce7;
+    border:2px solid #10b981;
+    border-radius:20px;
+    padding:24px;
+    margin:20px 0;
+}
+
+.pm-case-callout button,
+.pm-case-close {
+    padding:16px 24px;
+    border:0;
+    border-radius:12px;
+    background:#059669;
+    color:white;
+    font-size:18px;
+    font-weight:900;
+    cursor:pointer;
+}
+
+.pm-case-dialog[open] {
+    display:block !important;
+    position:fixed !important;
+    inset:0 !important;
+    margin:auto !important;
+    width:95vw !important;
+    max-width:1200px !important;
+    max-height:94vh !important;
+    overflow:auto !important;
+    background:white;
+    border:0;
+    border-radius:20px;
+    padding:20px;
+}
+
+.pm-case-dialog::backdrop {
+    background:#0f172abf;
+}
+
