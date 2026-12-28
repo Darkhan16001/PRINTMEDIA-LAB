@@ -345,6 +345,7 @@ function renderStage() {
         html += `
             <h2>📚 ${T("теоретический материал")}</h2>
             <div class="panel"><p>${E(l.theory)}</p></div>
+            ${window.PM_THEORY_HTML(lesson)}
 
             <div class="term-grid">
                 ${l.terms.map((t,i)=>`
@@ -388,6 +389,7 @@ function renderStage() {
     if (step === 3) {
         html += `
             <h2>🧪 ${T("практическая лаборатория")}</h2>
+            <div class="callout">${T("рабочие программы")}: ${E(l.program)}. ${T("выполните задание в соответствующем редакторе; интерактивный тренажер ниже помогает понять принцип работы.")}</div>
             <div class="panel">
                 ${l.tasks.map(x=>`
                     <label class="task">
