@@ -32,7 +32,22 @@ const tools=[
     }
 ];
 
-function openEditor(id,trigger){
+const officialEditors={
+        photo:{
+            url:"https://photoshop.adobe.com/",
+            type:"Web"
+        },
+        vector:{
+            url:"https://web.coreldraw.com/",
+            type:"Web"
+        },
+        layout:{
+            url:"https://www.adobe.com/products/indesign.html",
+            type:"Desktop"
+        }
+    };
+
+    function openEditor(id,trigger){
 
     const t=tools.find(x=>x.id===id);
 
@@ -121,7 +136,7 @@ function mount(){
             b.dataset.pmEditor=t.id;
             b.className="pm-launch-editor";
             b.style.setProperty("--editor-color",t.color);
-            b.textContent=t.course;
+            b.textContent=t.name;
             b.title=t.name+" — "+cap("бесплатный учебный редактор");
 
             b.setAttribute(
@@ -132,14 +147,46 @@ function mount(){
             b.onclick=()=>openEditor(t.id,b);
 
             const tag=document.createElement("small");
-            tag.textContent=t.name;
+            tag.textContent=cap("бесплатно")+" · "+t.course;
 
             b.append(tag);
 
             anchor.after(b);
         }
 
-        anchor=b;
+        
+        let original=document.querySelector(
+            '#header [data-pm-original="'+t.id+'"]'
+        );
+
+        if(!original){
+
+            original=document.createElement("a");
+            original.dataset.pmOriginal=t.id;
+            original.className="pm-official-editor";
+
+            original.style.setProperty(
+                "--editor-color",t.color
+            );
+
+            original.href=officialEditors[t.id].url;
+            original.target="_blank";
+            original.rel="noopener noreferrer";
+            original.textContent=t.course;
+
+            original.title=cap("официальное приложение")+" "+t.course;
+
+            const label=document.createElement("small");
+
+            label.textContent=cap("оригинал")+" · "+officialEditors[t.id].type;
+
+            original.append(label);
+
+            b.after(original);
+        }
+
+        anchor=original;
+    
     }
 }
 

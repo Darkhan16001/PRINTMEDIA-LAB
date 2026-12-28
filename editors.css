@@ -123,3 +123,49 @@ iframe.pm-editor-frame {
         gap:5px;
     }
 }
+
+/* PM_OFFICIAL_EDITORS */
+
+#header .pm-official-editor {
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    padding:8px 12px;
+    min-height:52px;
+    border:2px solid var(--editor-color);
+    border-radius:11px;
+    color:var(--editor-color);
+    background:white;
+    font-size:14px;
+    font-weight:850;
+    line-height:1.2;
+    white-space:nowrap;
+    text-decoration:none;
+}
+
+#header .pm-official-editor:hover {
+    background:var(--editor-color);
+    color:white;
+}
+
+#header .pm-official-editor small {
+    margin-top:3px;
+    font-size:11px;
+    font-weight:600;
+}
+
+#header .pm-launch-editor {
+    padding:8px 12px;
+    font-size:14px;
+}
+
+@media(max-width:1200px){
+
+    #header .pm-launch-editor,
+    #header .pm-official-editor {
+        min-height:44px;
+        padding:6px 9px;
+        font-size:12px;
+    }
+}
