@@ -232,7 +232,7 @@ window.PM_THEORY_HTML = n => {
             '<article class="pm-pro-chapter">'+
             '<h3>'+(i+1)+'. '+esc(cap(p.title))+'</h3>'+
             '<p>'+esc(cap(p.text))+'</p>'+
-            '<p class="pm-pro-software">'+esc(cap(p.professional))+'</p>'+
+            '<p class="pm-pro-software">'+esc(cap(p.professional))+'</p>'+window.PM_VISUAL_HTML(n,i)+
             '<div class="pm-pro-example"><b>Пример</b>'+
             '<p>'+esc(cap(p.example))+'</p></div>'+
             '</article>'
@@ -430,19 +430,6 @@ function renderDeck(host,n,modal=false) {
     const topic = topics[n-1];
     const i = pageNumber(n);
     const page = topic.pages[i];
-    const photoList = window.PM_PHOTOS?.[n-1] || [];
-
-    const introCount = Math.min(
-        5,
-        photoList.length <= 1
-            ? photoList.length
-            : Math.min(photoList.length-1,Math.ceil(photoList.length*5/8))
-    );
-
-    const photo = i < introCount
-        ? photoList[i]?.file || ''
-        : '';
-
     host.className='pm-deck';
     host.dataset.lesson=n;
 
@@ -473,7 +460,7 @@ function renderDeck(host,n,modal=false) {
 
                 <h2>${esc(cap(page.title))}</h2>
 
-                <p class="pm-explanation">${esc(cap(page.text))}</p><p>${esc(cap(page.professional))}</p>
+                <p class="pm-explanation">${esc(cap(page.text))}</p><p class="pm-pro-software">${esc(cap(page.professional))}</p>
 
                 <div class="pm-deck-example">
                     <h3>${cap('практический пример')}</h3>
@@ -483,16 +470,9 @@ function renderDeck(host,n,modal=false) {
             </article>
 
             <div class="pm-deck-media">
-
-                <img
-                    src="assets/images/${photo}" ${photo ? "" : "hidden"}
-                    alt="${esc(cap(page.title))}"
-                    onerror="this.hidden=true"
-                >
-
-                ${diagram(topic.mode)}
-
-            </div>
+${window.PM_VISUAL_HTML(n,i)}
+${window.PM_VISUAL_INTERACTIVE(n,i)?diagram(window.PM_VISUAL_INTERACTIVE(n,i)):""}
+</div>
 
         </div>
 

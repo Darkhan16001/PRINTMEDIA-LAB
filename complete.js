@@ -329,9 +329,7 @@ function renderStage() {
         html += `
             <h2>⚡ ${T("начинаем занятие")}</h2>
             <div class="callout">${E(l.theory)}</div>
-            <div class="photo-grid">
-                ${l.images.map(photo).join("")}
-            </div>
+            ${window.PM_VISUAL_HTML(lesson,0)}
             <div class="panel">
                 <h3>${T("вопрос для разминки")}</h3>
                 <p>${E(l.question)}</p>
@@ -356,7 +354,7 @@ function renderStage() {
                 `).join("")}
             </div>
 
-            <div class="photo-grid">${l.images.map(photo).join("")}</div>
+            
             <div class="callout">
                 ${T("объясните каждое понятие своими словами и приведите пример из профессиональной практики.")}
             </div>
